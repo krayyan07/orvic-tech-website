@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "files": [
+          "app/concept.css"
+        ],
+        "createdAt": "2026-12-12T05:56:28.439Z",
+        "reason": "Assistant: Instrument Serif is the supplied Webild reference display face and was intentionally selected for the Orvic Tech concept headings."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "app/concept.css"
+        ],
+        "createdAt": "2026-12-12T05:56:28.687Z",
+        "reason": "Assistant: This stylesheet declares Inter Tight, the supplied Webild reference body face. The detector reports it as Inter."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/concept.css"
+        ],
+        "createdAt": "2026-12-13T02:09:59.991Z",
+        "reason": "Agent: the tunnel caption headings intentionally use the platinum finish from the Webild reference to match the requested caption appearance."
+      }
+    ]
+  }
+}

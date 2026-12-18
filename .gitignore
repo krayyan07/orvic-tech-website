@@ -1,0 +1,26 @@
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.trash/
+.DS_Store
+Thumbs.db
+private/
+.env
+.env.*
+.local/
+__pycache__/
+
+
+node_modules/
+.next/
+*.tsbuildinfo
+graphify-out/
+.impeccable/hook.cache.json
+scripts/dashboard-sources/retired/
+public/assets/portfolio/*-reference.png
+
+
+# Original dashboard captures are kept locally for artwork regeneration.
+public/assets/**/*-native.png
+public/assets/**/*-native*.webp
+scripts/dashboard-sources/*.webp

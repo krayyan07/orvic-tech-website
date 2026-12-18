@@ -1,0 +1,3 @@
+Orvic Tech's `HoverIcon` adapts the arrow geometry and hover movement from [Its Hover's Arrow Narrow Right icon](https://github.com/itshover/itshover/blob/master/icons/arrow-narrow-right-icon.tsx). Original Copyright 2026 itshover. Licensed under Apache License 2.0; see [the included license](HOVER_ICONS_LICENSE.txt).
+
+The requested [itshover-vue catalog](https://www.itshover-vue.com/icons) is an unofficial Vue port of Its Hover. Orvic Tech uses a React-compatible adaptation of the original source. Orvic Tech's direction, close, chevron and check variants and CSS focus and reduced-motion behavior are modifications.

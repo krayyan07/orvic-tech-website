@@ -1,0 +1,281 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { cutStrength, type PointerSample } from '../lib/grain-gesture';
+
+// Each particle keeps its original place in the accretion disk. The vertex shader
+// evaluates drift and the short pointer trail without moving buffers each frame.
+const trailSamples = 9;
+const vertexSource = `
+attribute vec4 grain;
+uniform vec2 size;
+uniform float time, density, still, journey;
+uniform vec4 brush[${trailSamples}];
+uniform vec2 starts[${trailSamples}];
+uniform vec3 hoverPoint;
+uniform vec2 pointerVelocity;
+uniform vec3 accent;
+varying vec3 tint;
+varying float opacity;
+float strokeEnvelope(float age){
+  return smoothstep(0.,.085,age)*(1.-smoothstep(.085,.35,age));
+}
+vec2 offsetFromStroke(vec2 position, vec2 start, vec2 stroke){
+  float along=clamp(dot(position-start,stroke)/max(dot(stroke,stroke),.01),0.,1.);
+  return position-start-along*stroke;
+}
+void main(){
+  float width = max(.90 * size.x, min(1.65 * size.y, 1.65 * size.x));
+  // Leave room at the crest for the full travel of the ambient wave.
+  vec2 extent = vec2(width, min(size.y * .96, width * .62)) * 1.07;
+  vec2 home = (grain.xy - .5) * extent;
+  float tilt = -.075 * journey;
+  home = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt)) * home;
+  home += size * vec2(.5,.51 - .055 * journey);
+  float brightness = grain.z, seed = grain.w;
+  vec2 radial = home - size * vec2(.50,.51);
+  vec2 tangent = normalize(vec2(-radial.y,radial.x) + .001);
+  // Neighbours share the wave phase so the whole dust band floats together.
+  float phase = grain.x * 7.8 + grain.y * 1.7 - time * .83;
+  float amplitude = clamp(extent.y * .029, 6., 18.);
+  vec2 drift = vec2(4.5 * cos(phase), amplitude * sin(phase));
+  drift += tangent * (4. * sin(phase * .7 + grain.y * 3.));
+  home += drift * (1.-still);
+  vec2 offset = home - hoverPoint.xy;
+  vec2 grainBias = vec2(cos(seed*39.),sin(seed*39.));
+  float radius = clamp(size.x * .085, 56., 89.);
+  float sigma = radius * .39;
+  float influence = smoothstep(0.,1.,hoverPoint.z) * exp(-dot(offset,offset) / (2.*sigma*sigma));
+  float heat = influence * .32;
+  vec2 normal = offset * inversesqrt(dot(offset,offset)+25.);
+  vec2 spread = (offset*(.68+.13*seed) + 10.2*normal) * influence;
+  spread += vec2(-normal.y,normal.x)*sin(phase + time*2.)*1.6*influence;
+  // Carry grains into a short, luminous wake immediately behind the moving tip.
+  float velocity=length(pointerVelocity);
+  vec2 heading=pointerVelocity/max(1.,velocity);
+  float along=dot(offset,heading);
+  vec2 crosswind=offset-heading*along;
+  float plume=smoothstep(35.,680.,velocity)*hoverPoint.z
+    *exp(-(along+16.)*(along+16.)/729.-dot(crosswind,crosswind)/260.);
+  spread+=heading*(23.+12.*seed)*plume;
+  heat+=plume*.76;
+  vec2 impulse = vec2(0.);
+  float weight = 0., trail = 0.;
+  for(int i=0;i<${trailSamples};i++){
+    float age = max(0., time - brush[i].z);
+    if(age >= .35 || brush[i].w <= 0.) continue;
+    vec2 stroke = brush[i].xy - starts[i];
+    // Let the wake travel slightly with the current as the displaced grains settle.
+    vec2 flow = tangent*(age*12.) + vec2(0.,sin(phase)*age*8.);
+    vec2 delta = offsetFromStroke(home-flow,starts[i],stroke);
+    float speed = brush[i].w;
+    // Overlap the rise of each stroke with the release of its predecessor.
+    float envelope = strokeEnvelope(age)*speed;
+    float reach = (1.-smoothstep(0.,radius*(.86+.14*speed),length(delta))) * envelope;
+    if(reach>.001){
+      heat=max(heat,reach*.48);
+      // Separate both banks of the stroke. Vary the trajectories continuously
+      // through the centre so grains do not collect on a sharp circular rim.
+      vec2 away = delta + grainBias * 2.5;
+      vec2 outward = away / sqrt(dot(away,away) + 225.);
+      vec2 sweep=stroke/max(1.,length(stroke));
+      vec2 bank=vec2(-sweep.y,sweep.x);
+      float side=dot(delta,bank)+dot(grainBias,bank)*1.7;
+      vec2 parting=bank*(side*inversesqrt(side*side+.36))*9.5*exp(-dot(delta,delta)/260.);
+      float mobility=.80+.40*seed;
+      impulse += (sweep*(8.+11.*speed) + outward*(13.+18.*speed) + parting + grainBias)
+                 * mobility * reach;
+      weight+=reach;
+      trail=max(trail,reach);
+    }
+  }
+  heat *= 1.-still;
+  vec2 pos=home+(spread+impulse/max(weight,.001)*trail)*(1.-still);
+  gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
+  float diameter = .67+1.25*brightness+.62*seed;
+  gl_PointSize=density*clamp(diameter*(width/990.),.8,5.);
+  float level = min(1.,sqrt(brightness)*(.86+.24*seed)+heat*.6);
+  vec3 night = mix(accent*.68,accent,smoothstep(.09,.65,level));
+  float glint = smoothstep(.66,.96,seed)*smoothstep(.42,.88,level);
+  vec3 highlight = mix(accent,vec3(.88,1.,1.),.18);
+  night = mix(night,highlight,.24*glint);
+  tint = mix(night,highlight,plume*.55);
+  float edge = smoothstep(0.,.10,grain.x)*smoothstep(0.,.10,1.-grain.x);
+  edge *= smoothstep(0.,.075,grain.y)*smoothstep(0.,.075,1.-grain.y);
+  float fringe = smoothstep(.025,.25,brightness);
+  float opening = smoothstep(3.,13.,length(pos-hoverPoint.xy));
+  float cleared = (1.-opening)*hoverPoint.z;
+  opacity=min(.99,.26+.82*sqrt(brightness)+heat*.60)*edge*fringe
+        * (1.-cleared*(1.-still));
+}`;
+const fragmentSource = `
+precision mediump float;
+varying vec3 tint;
+varying float opacity;
+void main(){
+  float r=length(gl_PointCoord-.5)*2.;
+  gl_FragColor=vec4(tint,opacity*(1.-smoothstep(.42,1.,r)));
+}`;
+
+function makeProgram(gl:WebGLRenderingContext) {
+  const program=gl.createProgram();
+  if(!program) return null;
+  for(const [type, source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]] as const) {
+    const shader=gl.createShader(type);
+    if(!shader){gl.deleteProgram(program);return null;}
+    gl.shaderSource(shader,source); gl.compileShader(shader);
+    gl.attachShader(program,shader); gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if(gl.getProgramParameter(program,gl.LINK_STATUS)) return program;
+  gl.deleteProgram(program); return null;
+}
+
+export default function ParticleHero() {
+  const ref=useRef<HTMLCanvasElement>(null);
+  useEffect(()=>{
+    const canvas=ref.current, hero=canvas?.closest('section');
+    if(!canvas || !hero) return;
+    const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});
+    if(!gl) return;
+    const program=makeProgram(gl);
+    if(!program) return;
+    const buffer=gl.createBuffer();
+    gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    const grain=gl.getAttribLocation(program,'grain');
+    gl.enableVertexAttribArray(grain);gl.vertexAttribPointer(grain,4,gl.UNSIGNED_SHORT,true,0,0);
+    const uniform=(name:string)=>gl.getUniformLocation(program,name);
+    const clock=uniform('time'), brushUniform=uniform('brush[0]'), startsUniform=uniform('starts[0]');
+    const size=uniform('size'), density=uniform('density'), still=uniform('still');
+    const rgb=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().slice(1);
+    gl.uniform3f(uniform('accent'),parseInt(rgb.slice(0,2),16)/255,parseInt(rgb.slice(2,4),16)/255,parseInt(rgb.slice(4,6),16)/255);
+    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    const brush=new Float32Array(trailSamples*4), starts=new Float32Array(trailSamples*2);
+    for(let i=0;i<trailSamples;i++) brush[i*4+2]=-100;
+    gsap.registerPlugin(ScrollTrigger);
+    const passage=ScrollTrigger.create({trigger:hero,start:'top top',end:'bottom top'});
+    const journey=uniform('journey');
+    const hoverPoint=uniform('hoverPoint'), velocityUniform=uniform('pointerVelocity');
+    let hoverStrength=0, hovering=false, lastFrame=0;
+    let count=0, frame=0, visible=false, cursor=0;
+    let targetX=-1000, targetY=-1000, waveTime=0;
+    let clientX=0, clientY=0;
+    let velocityX=0, velocityY=0, lastInput=0;
+    let flowX=0, flowY=0;
+    const path:PointerSample[]=[];
+    let cutSlot=-1, slotStart=0;
+    const draw=(ms:number)=>{
+      frame=0;
+      if(!count || !visible || document.hidden) return;
+
+      const dt=Math.min(.08,Math.max(0,(ms-lastFrame)/1000));
+      lastFrame=ms;
+      waveTime+=dt;
+      gl.uniform1f(clock,waveTime);
+      const target=hovering ? 1 : 0;
+      hoverStrength+=(target-hoverStrength)*(1.-Math.exp(-dt*(target?13:7)));
+      // The held opening stays on the cursor; only the passing stroke trails it.
+      gl.uniform3f(hoverPoint,targetX,targetY,hoverStrength);
+      const velocityFade=hovering?Math.exp(-Math.max(0,ms-lastInput-18)/54):0;
+      const follow=1-Math.exp(-dt/(hovering ? .028 : .06));
+      flowX+=(velocityX*velocityFade-flowX)*follow;
+      flowY+=(velocityY*velocityFade-flowY)*follow;
+      gl.uniform2f(velocityUniform,flowX,flowY);
+      gl.uniform1f(journey,passage.progress);
+      gl.uniform4fv(brushUniform,brush);gl.uniform2fv(startsUniform,starts);
+      gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
+      if(!canvas.dataset.ready) canvas.dataset.ready='true';
+      frame=requestAnimationFrame(draw);
+    };
+    const sync=()=>{
+      cancelAnimationFrame(frame);frame=0;lastFrame=performance.now();
+      gl.uniform1f(still,0);
+      if(visible && !document.hidden && count) frame=requestAnimationFrame(draw);
+    };
+    const resize=new ResizeObserver(()=>{
+      const dpr=Math.min(devicePixelRatio || 1,1.75);
+      canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
+      canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
+      gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(size,canvas.clientWidth,canvas.clientHeight);
+      if(hovering) locatePointer();
+      gl.uniform1f(density,dpr);sync();
+    });
+    const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
+    function locatePointer(){
+      if(!canvas || !hovering) return;
+      const rect=canvas.getBoundingClientRect();
+      targetX=clientX-rect.left;targetY=clientY-rect.top;
+    }
+    function move(event:PointerEvent){
+      if(!visible) return;
+      const rect=canvas!.getBoundingClientRect();
+      clientX=event.clientX;clientY=event.clientY;
+      hovering=true;
+      targetX=clientX-rect.left;targetY=clientY-rect.top;
+      const samples=event.getCoalescedEvents?.() ?? [];
+      for(const sample of samples.length?samples:[event]){
+        const point={x:sample.clientX-rect.left,y:sample.clientY-rect.top,t:sample.timeStamp};
+        while(path.length && point.t-path[0].t>135) path.shift();
+        if(!path.length) cutSlot=-1;
+        const previous=path.at(-1);
+        if(previous && point.t>previous.t){
+          const elapsed=point.t-previous.t;
+          const blend=1-Math.exp(-elapsed/20);
+          const dx=point.x-previous.x, dy=point.y-previous.y;
+          const scale=Math.min(1000/elapsed,1500/Math.max(1,Math.hypot(dx,dy)));
+          velocityX+=(dx*scale-velocityX)*blend;
+          velocityY+=(dy*scale-velocityY)*blend;
+        }else if(!previous){
+          velocityX=velocityY=0;
+        }
+        lastInput=performance.now();
+        path.push(point);
+        const strength=cutStrength(path);
+        if(!strength || !previous){cutSlot=-1;continue;}
+        if(cutSlot<0 || point.t-slotStart>=38){
+          const start=cutSlot<0?path[0]:previous;
+          cutSlot=cursor;cursor=(cursor+1)%trailSamples;slotStart=point.t;
+          starts.set([start.x,start.y],cutSlot*2);
+        }
+        brush.set([point.x,point.y,waveTime,strength],cutSlot*4);
+      }
+    }
+    const resetPath=()=>{path.length=0;cutSlot=-1;velocityX=velocityY=0;};
+    const release=()=>{hovering=false;resetPath();};
+    const scroll=()=>{resetPath();locatePointer();};
+    const touchEnd=(event:PointerEvent)=>{if(event.pointerType!=='mouse') release();};
+    const request=new AbortController();
+    // The source image's deterministic grain samples are baked into four
+    // normalized 16-bit values per point, avoiding main-thread image sampling.
+    fetch('/assets/black-hole-grains.bin?v=2fcd96cb',{signal:request.signal})
+      .then(response=>{if(!response.ok) throw new Error('Hero grains unavailable');return response.arrayBuffer();})
+      .then(data=>{
+        if(!data.byteLength || data.byteLength%8) throw new Error('Invalid hero grain data');
+        gl.bufferData(gl.ARRAY_BUFFER,new Uint16Array(data),gl.STATIC_DRAW);
+        count=data.byteLength/8;sync();
+      })
+      .catch(()=>{/* The CSS poster remains visible if loading fails. */});
+    resize.observe(canvas);visibility.observe(hero);
+    hero.addEventListener('pointermove',move);hero.addEventListener('pointerdown',move);
+    hero.addEventListener('pointerleave',release);hero.addEventListener('pointercancel',release);
+    hero.addEventListener('pointerup',touchEnd);
+    window.addEventListener('blur',release);
+    window.addEventListener('scroll',scroll,{passive:true});
+    document.addEventListener('visibilitychange',sync);
+    const lost=()=>{delete canvas.dataset.ready;cancelAnimationFrame(frame);count=0;};
+    canvas.addEventListener('webglcontextlost',lost);
+    return ()=>{
+      passage.kill();request.abort();resize.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
+      hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerdown',move);
+      hero.removeEventListener('pointerleave',release);hero.removeEventListener('pointercancel',release);
+      hero.removeEventListener('pointerup',touchEnd);
+      window.removeEventListener('blur',release);
+      window.removeEventListener('scroll',scroll);
+      document.removeEventListener('visibilitychange',sync);
+      canvas.removeEventListener('webglcontextlost',lost);gl.deleteBuffer(buffer);gl.deleteProgram(program);
+    };
+  },[]);
+  return <div className="hero-art" aria-hidden="true"><canvas id="sand" ref={ref} /></div>;
+}

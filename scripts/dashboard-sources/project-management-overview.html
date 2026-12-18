@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Project Management Software dashboard preview</title>
+<style>
+* {box-sizing:border-box}
+:root {--ink:#162a43;--muted:#475d71;--blue:#174e86;--line:#d6e2ee;--pale:#eaf7fc}
+body {margin:0;background:#f1f5f9;color:var(--ink);font:15px/1.35 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+header {height:72px;display:flex;align-items:center;gap:42px;padding:0 36px;background:#fff;border-bottom:1px solid var(--line)}
+.brand {display:flex;align-items:center;gap:12px;font-weight:700}
+.mark {width:36px;height:29px;background:var(--blue);mask:url('__ORVIC_MARK__') center/contain no-repeat}
+nav {display:flex;align-items:stretch;height:100%;gap:26px;color:var(--muted)}
+nav span {display:grid;align-items:center;position:relative}
+nav .selected {color:var(--blue);font-weight:650}
+nav .selected::after {position:absolute;content:"";inset:auto 0 0;height:3px;background:var(--blue);border-radius:3px 3px 0 0}
+.account {margin-left:auto;display:flex;align-items:center;gap:9px;font-weight:600}
+.initials {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pale);color:var(--blue);font-size:12px}
+main {padding:29px 36px 26px}
+.title,.panel-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p,dl,dd {margin:0}
+h1 {font-size:38px;line-height:1.16;letter-spacing:-.03em}
+h2 {font-size:19px;letter-spacing:-.018em}
+.pane,.metrics {background:#fff;border:1px solid var(--line);border-radius:14px}
+.period {display:flex;align-items:center;gap:10px;padding:9px 13px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+.period svg {width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:1.5}
+.metrics {display:grid;grid-template-columns:repeat(4,1fr);margin:19px 0 16px;padding:15px 0}
+.metrics div {padding:0 22px}
+.metrics div+div {border-left:1px solid var(--line)}
+.metrics dt {color:var(--muted);font-weight:550}
+.metrics dd {margin-top:1px;font-size:31px;line-height:1.2;font-weight:680;letter-spacing:-.025em}
+.columns {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px}
+.pane {min-width:0;padding:16px 20px 15px}
+.productivity {height:253px}
+.total {display:flex;align-items:baseline;gap:8px;margin-top:5px;color:var(--muted)}
+.total strong {font-size:34px;font-weight:650;color:var(--ink);line-height:1.15;letter-spacing:-.02em}
+.chart {display:block;width:100%;height:129px;margin-top:9px}
+.chart text {fill:var(--muted);font-size:12px;font-family:'Segoe UI',sans-serif}
+.chart .value {fill:#164869;font-weight:650}
+.note {font-size:12px;color:var(--muted)}
+.deadlines {background:#eaf7fc;border-color:#cde5f0}
+.count {padding:3px 9px;background:#d9f1f7;border-radius:14px;color:#12516b;font-size:12px;font-weight:650}
+ol {list-style:none;margin:9px 0 0;padding:0}
+.deadlines li {display:grid;grid-template-columns:62px 1fr;align-items:center;min-height:32px;border-bottom:1px solid #cde5f0;font-size:13px}
+.deadlines li:last-child {border-bottom:0}
+.deadlines time {color:#155a77;font-size:12px;font-weight:650}
+.lower {margin-top:16px}
+.tasks table {width:100%;border-collapse:collapse;white-space:nowrap;margin-top:7px}
+.tasks th,.tasks td {text-align:left;padding:6px 5px;border-bottom:1px solid #dfe7ef}
+.tasks th {color:var(--muted);font-size:12px;font-weight:600}
+.tasks td {font-size:13px}
+.tasks td:first-child {font-weight:600}
+.tasks td:last-child,.tasks th:last-child {text-align:right}
+.tasks tbody tr:last-child td {border:0}
+.status {display:inline-block;padding:2px 7px;background:var(--pale);border-radius:5px;color:#155570;font-size:11px;font-weight:650}
+.review {background:#d6eff6;color:#174e86}
+.todo {background:#ecf1f7;color:#475d71}
+.progress ol {margin-top:10px}
+.progress li+li {margin-top:9px}
+.progress li div {display:flex;justify-content:space-between;font-size:12px}
+.progress b {color:#155a77}
+progress {appearance:none;display:block;width:100%;height:5px;margin-top:4px}
+progress::-webkit-progress-bar {background:#e5eef5;border-radius:3px}
+progress::-webkit-progress-value {background:#116eac;border-radius:3px}
+</style>
+<header>
+  <div class="brand"><span class="mark" role="img" aria-label="Orvic Tech logo"></span>Project Management Software</div>
+  <nav aria-label="Workspace"><span class="selected" aria-current="page">Overview</span><span>Projects</span><span>My tasks</span><span>Calendar</span><span>Reports</span></nav>
+  <div class="account"><span class="initials">AM</span>Adam Malik</div>
+</header>
+<main>
+  <div class="title"><h1>Project overview</h1><span class="period"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M3 9h14M7 3v4m6-4v4"/></svg>November 2026</span></div>
+  <dl class="metrics">
+    <div><dt>Assigned to me</dt><dd>24</dd></div><div><dt>Overdue</dt><dd>2</dd></div>
+    <div><dt>Due today</dt><dd>5</dd></div><div><dt>Awaiting review</dt><dd>3</dd></div>
+  </dl>
+  <div class="columns">
+    <section class="pane productivity">
+      <div class="panel-head"><h2>Tasks completed</h2><span class="note">Oct–Nov 2026</span></div>
+      <p class="total"><strong>312</strong> across two months</p>
+      <svg class="chart" viewBox="0 0 750 129" role="img" aria-label="Tasks completed by month. October 142, November 170.">
+        <path d="M38 13H722M38 55.5H722M38 98H722" stroke="#dce6ed" fill="none"/>
+        <text x="0" y="17">200</text><text x="0" y="59.5">150</text><text x="0" y="102">100</text>
+        <path d="M158 62.3L650 38.5V98H158Z" fill="#eaf7fc"/>
+        <line class="trend-line" x1="158" y1="62.3" x2="650" y2="38.5" stroke="#116eac" stroke-width="3.5" stroke-linecap="round"/>
+        <g fill="#0983a4" stroke="white" stroke-width="2.5">
+          <circle cx="158" cy="62.3" r="6.5"/><circle cx="650" cy="38.5" r="6.5"/>
+        </g>
+        <g text-anchor="middle">
+          <text class="value" x="158" y="47">142</text><text class="value" x="650" y="23">170</text>
+          <text x="158" y="117">October</text><text x="650" y="117">November</text>
+        </g>
+      </svg>
+      <p class="note">Monthly totals shown in completed tasks.</p>
+    </section>
+    <section class="pane deadlines">
+      <div class="panel-head"><h2>Today’s deadlines</h2><span class="count">5 due</span></div>
+      <ol>
+        <li><time>11:00 AM</time><span>Send campaign assets to agency</span></li>
+        <li><time>2:00 PM</time><span>Finalize Q4 budget proposal</span></li>
+        <li><time>4:30 PM</time><span>Review product demo script</span></li>
+        <li><time>5:00 PM</time><span>Confirm launch communications</span></li>
+        <li><time>5:30 PM</time><span>Update stakeholder status</span></li>
+      </ol>
+    </section>
+  </div>
+  <div class="columns lower">
+    <section class="pane tasks">
+      <div class="panel-head"><h2>Ongoing tasks</h2><span class="note">4 tasks</span></div>
+      <table><thead><tr><th scope="col">Task</th><th scope="col">Status</th><th scope="col">Due</th></tr></thead>
+      <tbody>
+        <tr><td>Finalize client onboarding workflow</td><td><span class="status">In progress</span></td><td>Nov 23</td></tr>
+        <tr><td>Review website launch checklist</td><td><span class="status review">In review</span></td><td>Nov 24</td></tr>
+        <tr><td>Prepare monthly performance report</td><td><span class="status">In progress</span></td><td>Nov 25</td></tr>
+        <tr><td>Approve product catalog updates</td><td><span class="status todo">To do</span></td><td>Nov 26</td></tr>
+      </tbody></table>
+    </section>
+    <section class="pane progress">
+      <div class="panel-head"><h2>Project progress</h2><span class="note">Tasks completed</span></div>
+      <ol>
+        <li><div><span>Website redesign</span><b>18 / 24</b></div><progress aria-label="Website redesign" value="18" max="24"></progress></li>
+        <li><div><span>Client onboarding</span><b>12 / 16</b></div><progress aria-label="Client onboarding" value="12" max="16"></progress></li>
+        <li><div><span>Q4 marketing</span><b>9 / 15</b></div><progress aria-label="Q4 marketing" value="9" max="15"></progress></li>
+        <li><div><span>Product catalog</span><b>21 / 28</b></div><progress aria-label="Product catalog" value="21" max="28"></progress></li>
+      </ol>
+    </section>
+  </div>
+</main>
+</html>

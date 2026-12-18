@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Visual Recognition Engine</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#171a16;--ink:#eff2eb;--quiet:#bac3b3;--edge:#373e32;--lime:#bff052}
+body{margin:0;background:#0e100d;color:var(--ink);font:15px/1.4 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+header{height:70px;padding:0 32px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--edge);background:#141712;color:var(--ink);font-size:18px;font-weight:660}
+header img{width:37px;height:29px;object-fit:contain}
+header span{margin-left:auto;color:var(--quiet);font-size:13px;font-weight:500}
+main{padding:24px 32px}
+h1,h2,p,figure{margin:0}
+h1{font-size:34px;letter-spacing:-.025em}
+h2{font-size:16px}
+.intro{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}
+.intro p,.meta{background:#0e100d;color:var(--quiet);font-size:13px}
+.source{background:var(--paper);color:var(--quiet);font-size:13px}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+figure,.results{overflow:hidden;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink)}
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:#292e26}
+.frame img{position:absolute;inset:-91% auto auto 0;width:200%;height:auto;max-width:none}
+.frame.second img{left:-100%;top:-61%}
+.box{position:absolute;border:2px solid var(--lime)}
+.box span{position:absolute;white-space:nowrap;left:-2px;top:0;transform:translateY(-100%);padding:3px 7px;background:var(--lime);color:#172010;font-size:12px;font-weight:700}
+.phone{left:6%;top:8%;width:43%;height:91%}
+.parcel{left:34%;top:14%;width:48%;height:43%}
+figcaption{display:flex;justify-content:space-between;align-items:center;padding:12px 15px}
+.results{margin-top:15px;padding:11px 15px 5px}
+table{border-collapse:collapse;width:100%;text-align:left;margin-top:5px}
+th,td{padding:7px 0;border-top:1px solid var(--edge);font-size:13px}
+th{color:var(--quiet);font-weight:500}
+td:last-child,th:last-child{text-align:right}
+td:last-child{color:var(--lime)}
+</style>
+<header><img src="__ORVIC_MARK__" alt="Orvic Tech logo">Visual Recognition Engine<span>Sample workspace</span></header>
+<main>
+ <div class="intro"><div><h1>Image recognition</h1><p>Review detected objects and confidence in sample images.</p></div><span class="meta">2 demo frames</span></div>
+ <div class="samples">
+  <figure><div class="frame"><img src="__VISION_IMAGE__" alt="Sample test frame with a phone on a workstation"><div class="box phone"><span>Phone · 98.1%</span></div></div><figcaption><h2>Workstation objects</h2><span class="source">Frame 01</span></figcaption></figure>
+  <figure><div class="frame second"><img src="__VISION_IMAGE__" alt="Sample test frame with parcels on a logistics conveyor"><div class="box parcel"><span>Parcel · 96.4%</span></div></div><figcaption><h2>Conveyor parcels</h2><span class="source">Frame 02</span></figcaption></figure>
+ </div>
+ <section class="results" aria-labelledby="results"><h2 id="results">Example detections</h2><table><thead><tr><th scope="col">Frame</th><th scope="col">Object</th><th scope="col">Illustrative confidence</th></tr></thead><tbody><tr><td>01 · Workstation</td><td>Phone</td><td>98.1%</td></tr><tr><td>02 · Conveyor</td><td>Parcel</td><td>96.4%</td></tr></tbody></table></section>
+</main>
+</html>

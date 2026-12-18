@@ -1,0 +1,20 @@
+.screen {
+  position:fixed;
+  inset:0;
+  z-index:1200;
+  display:grid;
+  place-items:center;
+  background:var(--space-field), var(--ground);
+  animation:open-page .18s ease-out 7.5s both;
+}
+.screen[data-opening-screen=closing] {animation-delay:0s;pointer-events:none}
+.mark > div {position:relative;top:auto;left:auto;width:clamp(9.5rem,15vw,13rem);transform:none}
+.mark > div > span:nth-child(n+2) {border-color:var(--orbit-ring)}
+.mark > div > span:nth-child(1) {--lap:2.8s;--phase:-.3s}
+.mark > div > span:nth-child(2) {--lap:3.4s;--phase:-1.45s}
+.mark > div > span:nth-child(3) {--lap:4.1s;--phase:-2.8s}
+.mark i::after {width:.44rem}
+@keyframes open-page {to {opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce) {
+  .screen {animation-duration:0s}
+}
