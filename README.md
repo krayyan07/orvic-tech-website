@@ -21,4 +21,4 @@ The website forwards `POST /api/inquiries` to the private PHP service. PHP valid
 
 ## Verification
 
-Run `npm test`, `npm run build` and `npm run typecheck`. With the concept preview running, run `python tests/concept_scroll.py` to check the new scroll sequences, navigation, and the inquiry dialog in Microsoft Edge. Build the test image with `docker build -f backend/Dockerfile -t orvic-inquiries-test .`, then run `npm run test:php` to exercise submissions in a disposable PHP container with temporary storage.
+Run `npm test`, `npm run build` and `npm run typecheck`. With the concept preview running, run `python tests/concept_scroll.py` to check the new scroll sequences, navigation, and the inquiry dialog in Microsoft Edge. Build the test image with `docker build -f backend/Dockerfile -t orvic-inquiries-test .`, then run `npm run test:php` to exercise submissions in a disposable PHP container with temporary storage..
