@@ -18,9 +18,6 @@ Use Node.js 24 and PHP 8.4. Start the inquiry backend on loopback with `php -S 1
 
 The website forwards `POST /api/inquiries` to the private PHP service. PHP validates the contact details, service choices and project reference, applies rate limits and writes each accepted inquiry as a private JSON record before confirming delivery. `ORVIC_INQUIRY_ORIGIN` sets the backend address for the website. Compose supplies it automatically. Set `ORVIC_INQUIRY_DIR` on the PHP service to a persistent, private directory outside the web root on the deployment host. Local development defaults to `private/inquiries` (excluded from Git). The form confirms submission after the write succeeds. Configure storage backups and an operational process for checking incoming inquiries before opening a public site. An ephemeral filesystem is unsuitable for live leads.
 
-## Sav Live
-
-From your website entry in Sav Live, obtain its public widget key, register the site's allowed origin, and enable its inbox. Set `NEXT_PUBLIC_SAV_LIVE_ORIGIN` to the Sav Live origin that serves `/widget.js` and `NEXT_PUBLIC_SAV_LIVE_WIDGET_KEY` to that site's public widget key before building. The widget supplies its own chat launcher. The direct agency contact form is available independently.
 
 ## Verification
 
